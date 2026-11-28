@@ -61,7 +61,7 @@
       color: #956875;
     }
 
-    /* 第一页：首页 */
+    /* 第一部分：首页 */
     .hero {
       min-height: calc(100vh - 80px);
       display: flex;
@@ -124,7 +124,7 @@
       background: #5e3545;
     }
 
-    /* 第二页：关于 T.晨曦 */
+    /* 第二部分：关于 T.晨曦 */
     .about-page {
       min-height: calc(100vh - 80px);
       display: flex;
@@ -180,6 +180,99 @@
       background: rgba(184, 207, 225, 0.75);
       color: #315879;
       font-weight: bold;
+    }
+
+    /* 第三部分：晨曦档案馆 */
+    .archive-page {
+      min-height: 100vh;
+      padding: 70px 7%;
+      border-top: 1px solid rgba(81, 50, 59, 0.2);
+      background: #fff0f2;
+    }
+
+    .archive-content {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .archive-content h2 {
+      margin: 0 0 22px;
+      font-size: clamp(30px, 3.5vw, 48px);
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    .archive-content p {
+      font-size: 16px;
+      line-height: 1.9;
+    }
+
+    .archive-search {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      gap: 14px;
+      margin: 30px 0 18px;
+    }
+
+    .archive-search label {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 15px;
+    }
+
+    .archive-search input,
+    .archive-search button {
+      min-height: 44px;
+      padding: 10px 14px;
+      border: 1px solid #c9a3ad;
+      border-radius: 6px;
+      background: #fffaf9;
+      color: #51323b;
+      font: inherit;
+    }
+
+    .archive-search button {
+      cursor: pointer;
+      background: #754455;
+      color: white;
+      border-color: #754455;
+    }
+
+    .archive-search button:hover {
+      background: #5e3545;
+    }
+
+    .archive-status {
+      color: #956875;
+      font-size: 15px;
+    }
+
+    .archive-result {
+      margin-top: 22px;
+    }
+
+    .archive-result-item {
+      padding: 16px 0;
+      border-bottom: 1px solid rgba(81, 50, 59, 0.2);
+    }
+
+    .archive-result-item p {
+      margin: 0 0 6px;
+      color: #956875;
+      font-size: 14px;
+    }
+
+    .archive-result-item a {
+      color: #754455;
+      font-weight: bold;
+      line-height: 1.8;
+      text-decoration: none;
+    }
+
+    .archive-result-item a:hover {
+      text-decoration: underline;
     }
 
     @media (max-width: 768px) {
@@ -246,6 +339,21 @@
       .about-date {
         font-size: 15px;
       }
+
+      .archive-page {
+        padding: 45px 7%;
+      }
+
+      .archive-search {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .archive-search label,
+      .archive-search input,
+      .archive-search button {
+        width: 100%;
+      }
     }
   </style>
 </head>
@@ -265,7 +373,7 @@
   </header>
 
   <main>
-    <!-- 第一页：首页 -->
+    <!-- 第一部分：首页 -->
     <section class="hero" id="home">
       <div class="hero-content">
         <h1>T.晨曦0507🐾</h1>
@@ -290,7 +398,7 @@
       </div>
     </section>
 
-    <!-- 第二页：关于 T.晨曦 -->
+    <!-- 第二部分：关于 T.晨曦 -->
     <section class="about-page" id="about">
       <div class="about-content">
         <h2>关于 T.晨曦</h2>
@@ -325,6 +433,192 @@
         </p>
       </div>
     </section>
+
+    <!-- 第三部分：晨曦档案馆 -->
+    <section class="archive-page" id="archive">
+      <div class="archive-content">
+        <h2>晨曦档案馆</h2>
+
+        <p>每一场直播，都是值得收藏的回忆。</p>
+        <p>在这里按日期查找，重新打开属于晨曦的每一段时光。</p>
+        <p>这里收藏着晨曦的直播回放，方便你按日期找回想看的那一场。</p>
+
+        <p>
+          1. 按日期查找：可查询 2025/12/20 起收录的直播录屏，输入某一天或一段日期即可搜索。<br>
+          2. 回放直达：搜索结果会显示录屏日期、名称和 B 站链接，点击即可观看。
+        </p>
+
+        <div class="archive-search">
+          <label>
+            开始日期
+            <input type="date" id="archiveStart" min="2025-12-20">
+          </label>
+
+          <label>
+            结束日期
+            <input type="date" id="archiveEnd" min="2025-12-20">
+          </label>
+
+          <button type="button" id="archiveSearch">搜索回放</button>
+          <button type="button" id="archiveClear">清除</button>
+        </div>
+
+        <p class="archive-status" id="archiveStatus">正在读取录屏资料……</p>
+        <div class="archive-result" id="archiveResults"></div>
+      </div>
+    </section>
   </main>
+
+  <script>
+    const archiveStart = document.getElementById("archiveStart");
+    const archiveEnd = document.getElementById("archiveEnd");
+    const archiveSearch = document.getElementById("archiveSearch");
+    const archiveClear = document.getElementById("archiveClear");
+    const archiveStatus = document.getElementById("archiveStatus");
+    const archiveResults = document.getElementById("archiveResults");
+
+    let archiveRecords = [];
+
+    function parseCSV(text) {
+      const rows = [];
+      let row = [];
+      let cell = "";
+      let quoted = false;
+
+      text = text.replace(/^\uFEFF/, "");
+
+      for (let i = 0; i < text.length; i++) {
+        const char = text[i];
+        const next = text[i + 1];
+
+        if (char === '"' && quoted && next === '"') {
+          cell += '"';
+          i++;
+        } else if (char === '"') {
+          quoted = !quoted;
+        } else if (char === "," && !quoted) {
+          row.push(cell);
+          cell = "";
+        } else if ((char === "\n" || char === "\r") && !quoted) {
+          if (char === "\r" && next === "\n") i++;
+          row.push(cell);
+          if (row.some(value => value.trim() !== "")) rows.push(row);
+          row = [];
+          cell = "";
+        } else {
+          cell += char;
+        }
+      }
+
+      row.push(cell);
+      if (row.some(value => value.trim() !== "")) rows.push(row);
+
+      const headers = rows.shift().map(value => value.trim());
+
+      return rows.map(values => {
+        const record = {};
+        headers.forEach((header, index) => {
+          record[header] = (values[index] || "").trim();
+        });
+        return record;
+      });
+    }
+
+    function getRecordingDate(title) {
+      const match = title.match(/(20\d{2})[./-](\d{1,2})[./-](\d{1,2})/);
+      if (!match) return "";
+
+      return [
+        match[1],
+        match[2].padStart(2, "0"),
+        match[3].padStart(2, "0")
+      ].join("-");
+    }
+
+    function renderArchiveResults(records) {
+      archiveResults.replaceChildren();
+
+      if (records.length === 0) {
+        archiveStatus.textContent = "这个日期范围内没有找到录屏。";
+        return;
+      }
+
+      archiveStatus.textContent = `找到 ${records.length} 条录屏。`;
+
+      records.forEach(record => {
+        const item = document.createElement("div");
+        item.className = "archive-result-item";
+
+        const date = document.createElement("p");
+        date.textContent = record.recordingDate.replaceAll("-", "/");
+
+        const link = document.createElement("a");
+        link.href = record["视频链接"] || "";
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = record["标题"] || "查看 B 站录屏";
+
+        item.append(date, link);
+        archiveResults.appendChild(item);
+      });
+    }
+
+    async function loadArchiveRecords() {
+      try {
+        const response = await fetch("./archive-data.csv.csv");
+        if (!response.ok) throw new Error("CSV 文件读取失败");
+
+        const csvText = await response.text();
+
+        archiveRecords = parseCSV(csvText)
+          .map(record => ({
+            ...record,
+            recordingDate: getRecordingDate(record["标题"] || "")
+          }))
+          .filter(record => record.recordingDate);
+
+        archiveStatus.textContent =
+          `录屏资料已读取，共 ${archiveRecords.length} 条。`;
+      } catch (error) {
+        archiveStatus.textContent =
+          "读取录屏资料失败，请确认 CSV 文件已上传到仓库。";
+      }
+    }
+
+    archiveSearch.addEventListener("click", () => {
+      if (archiveRecords.length === 0) {
+        archiveStatus.textContent =
+          "目前没有读取到录屏资料，请检查 CSV 文件。";
+        return;
+      }
+
+      const startDate = archiveStart.value || "2025-12-20";
+      const endDate = archiveEnd.value || "9999-12-31";
+
+      if (startDate > endDate) {
+        archiveStatus.textContent =
+          "开始日期不能晚于结束日期，请重新选择。";
+        archiveResults.replaceChildren();
+        return;
+      }
+
+      const matches = archiveRecords.filter(record =>
+        record.recordingDate >= startDate &&
+        record.recordingDate <= endDate
+      );
+
+      renderArchiveResults(matches);
+    });
+
+    archiveClear.addEventListener("click", () => {
+      archiveStart.value = "";
+      archiveEnd.value = "";
+      archiveResults.replaceChildren();
+      archiveStatus.textContent =
+        `录屏资料已读取，共 ${archiveRecords.length} 条。`;
+    });
+
+    loadArchiveRecords();
+  </script>
 </body>
 </html>
