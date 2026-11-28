@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>晨曦档案馆</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+      color: #51454a;
+      background:
+        linear-gradient(rgba(255, 250, 247, 0.48), rgba(255, 250, 247, 0.48)),
+        url("./song-background.png") center top / cover fixed;
+    }
+
+    .topbar {
+      width: 100%;
+      padding: 18px 24px;
+      background: rgba(255, 250, 247, 0.82);
+      border-bottom: 1px solid rgba(180, 145, 145, 0.18);
+      backdrop-filter: blur(8px);
+    }
+
+    .nav {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px 30px;
+    }
+
+    .nav a {
+      color: #77666b;
+      text-decoration: none;
+      font-size: 15px;
+      transition: color 0.2s;
+    }
+
+    .nav a:hover,
+    .nav a.active {
+      color: #c47e91;
+    }
+
+    .page {
+      width: min(1000px, calc(100% - 32px));
+      margin: 58px auto 80px;
+    }
+
+    .intro {
+      text-align: center;
+      padding: 36px 28px 30px;
+      background: rgba(255, 252, 249, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      border-radius: 20px;
+      box-shadow: 0 10px 35px rgba(115, 87, 90, 0.08);
+    }
+
+    h1 {
+      margin: 0 0 18px;
+      color: #a96e80;
+      font-size: clamp(28px, 4vw, 38px);
+      letter-spacing: 3px;
+    }
+
+    .slogan {
+      margin: 0 0 14px;
+      font-size: 18px;
+      line-height: 1.9;
+    }
+
+    .intro-text {
+      max-width: 760px;
+      margin: 0 auto;
+      color: #817176;
+      font-size: 14px;
+      line-height: 2;
+    }
+
+    .feature-list {
+      max-width: 760px;
+      margin: 22px auto 0;
+      text-align: left;
+      font-size: 14px;
+      line-height: 2;
+    }
+
+    .feature-list p {
+      margin: 8px 0;
+    }
+
+    .search-panel {
+      margin-top: 28px;
+      padding: 28px;
+      background: rgba(255, 252, 249, 0.84);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      border-radius: 20px;
+      box-shadow: 0 10px 35px rgba(115, 87, 90, 0.08);
+    }
+
+    .search-panel h2 {
+      margin: 0 0 8px;
+      color: #a96e80;
+      font-size: 22px;
+      text-align: center;
+    }
+
+    .search-hint {
+      margin: 0 0 22px;
+      color: #8c7b80;
+      font-size: 13px;
+      text-align: center;
+      line-height: 1.8;
+    }
+
+    .date-fields {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .date-field label {
+      display: block;
+      margin-bottom: 8px;
+      color: #79666d;
+      font-size: 14px;
+    }
+
+    .date-field input {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 12px;
+      color: #5b4b51;
+      background: #fff;
+      border: 1px solid #e8d5d9;
+      border-radius: 10px;
+      font: inherit;
+    }
+
+    .search-actions {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .search-actions button {
+      min-width: 120px;
+      padding: 11px 24px;
+      border: 0;
+      border-radius: 999px;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    #searchButton {
+      color: white;
+      background: #c78a9b;
+    }
+
+    #clearButton {
+      color: #896f78;
+      background: #f3e5e8;
+    }
+
+    #status {
+      margin: 20px 0 0;
+      color: #8a737b;
+      font-size: 14px;
+      text-align: center;
+      line-height: 1.8;
+    }
+
+    .results {
+      display: grid;
+      gap: 14px;
+      margin-top: 22px;
+    }
+
+    .result-card {
+      padding: 18px 20px;
+      background: rgba(255, 255, 255, 0.82);
+      border: 1px solid #f0e0e3;
+      border-radius: 14px;
+    }
+
+    .result-date {
+      margin-bottom: 8px;
+      color: #b47b8d;
+      font-size: 13px;
+    }
+
+    .result-title {
+      margin: 0 0 12px;
+      color: #5f4d54;
+      font-size: 15px;
+      line-height: 1.8;
+      overflow-wrap: anywhere;
+    }
+
+    .watch-link {
+      display: inline-block;
+      color: #b36f85;
+      font-size: 14px;
+      text-decoration: none;
+    }
+
+    .watch-link:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 600px) {
+      .topbar {
+        padding: 16px;
+      }
+
+      .nav {
+        gap: 12px 18px;
+      }
+
+      .page {
+        margin-top: 28px;
+      }
+
+      .intro,
+      .search-panel {
+        padding: 24px 18px;
+      }
+
+      .date-fields {
+        grid-template-columns: 1fr;
+      }
+
+      .slogan {
+        font-size: 16px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="topbar">
+    <nav class="nav">
+      <a href="index.html">关于</a>
+      <a href="archive.html" class="active">档案馆</a>
+      <a href="page1.html">歌单</a>
+      <a href="index.html#周边">周边</a>
+      <a href="index.html#二创">二创</a>
+      <a href="index.html#晨曦心语">晨曦心语</a>
+    </nav>
+  </header>
+
+  <main class="page">
+    <section class="intro">
+      <h1>晨曦档案馆</h1>
+
+      <p class="slogan">
+        每一场直播，都是值得收藏的回忆。
+      </p>
+
+      <p class="intro-text">
+        在这里按日期查找，重新打开属于晨曦的每一段时光。
+      </p>
+
+      <p class="intro-text">
+        这里收藏着晨曦的直播回放，方便你按日期找回想看的那一场。
+      </p>
+
+      <div class="feature-list">
+        <p>
+          <strong>1. 按日期查找：</strong>
+          可查询 2025/12/20 起收录的直播录屏，输入某一天或一段日期即可搜索。
+        </p>
+        <p>
+          <strong>2. 回放直达：</strong>
+          搜索结果会显示录屏日期、名称和 B 站链接，点击即可观看。
+        </p>
+      </div>
+    </section>
+
+    <section class="search-panel">
+      <h2>查找直播回放</h2>
+      <p class="search-hint">
+        选择同一天即可查询单日录屏；也可以选择开始和结束日期查询一段时间。
+      </p>
+
+      <form id="searchForm">
+        <div class="date-fields">
+          <div class="date-field">
+            <label for="startDate">开始日期</label>
+            <input type="date" id="startDate" min="2025-12-20">
+          </div>
+
+          <div class="date-field">
+            <label for="endDate">结束日期</label>
+            <input type="date" id="endDate" min="2025-12-20">
+          </div>
+        </div>
+
+        <div class="search-actions">
+          <button type="submit" id="searchButton">搜索回放</button>
+          <button type="button" id="clearButton">清除日期</button>
+        </div>
+      </form>
+
+      <p id="status">请选择日期后搜索。</p>
+      <div id="results" class="results"></div>
+    </section>
+  </main>
+
+  <script>
+    const CSV_FILE = "./archive-data.csv";
+
+    const form = document.getElementById("searchForm");
+    const startInput = document.getElementById("startDate");
+    const endInput = document.getElementById("endDate");
+    const statusText = document.getElementById("status");
+    const resultsBox = document.getElementById("results");
+
+    let recordings = [];
+
+    // 读取 CSV，兼容标题中带逗号或引号的情况
+    function parseCSV(text) {
+      const rows = [];
+      let row = [];
+      let cell = "";
+      let insideQuotes = false;
+
+      text = text.replace(/^\uFEFF/, "");
+
+      for (let i = 0; i < text.length; i++) {
+        const char = text[i];
+        const next = text[i + 1];
+
+        if (char === '"' && insideQuotes && next === '"') {
+          cell += '"';
+          i++;
+        } else if (char === '"') {
+          insideQuotes = !insideQuotes;
+        } else if (char === "," && !insideQuotes) {
+          row.push(cell);
+          cell = "";
+        } else if ((char === "\n" || char === "\r") && !insideQuotes) {
+          if (char === "\r" && next === "\n") i++;
+          row.push(cell);
+          if (row.some(value => value.trim() !== "")) rows.push(row);
+          row = [];
+          cell = "";
+        } else {
+          cell += char;
+        }
+      }
+
+      if (cell !== "" || row.length > 0) {
+        row.push(cell);
+        rows.push(row);
+      }
+
+      const headers = rows.shift().map(value => value.trim());
+
+      return rows.map(values => {
+        const item = {};
+        headers.forEach((header, index) => {
+          item[header] = (values[index] || "").trim();
+        });
+        return item;
+      });
+    }
+
+    // 从录屏标题中提取直播日期，例如 2026.11.25 或 2026-11-25
+    function getRecordingDate(title) {
+      const match = title.match(/(20\d{2})[./-](\d{1,2})[./-](\d{1,2})/);
+      if (!match) return "";
+
+      const year = match[1];
+      const month = match[2].padStart(2, "0");
+      const day = match[3].padStart(2, "0");
+
+      return `${year}-${month}-${day}`;
+    }
+
+    function formatDate(date) {
+      const parts = date.split("-");
+      return `${parts[0]}/${Number(parts[1])}/${Number(parts[2])}`;
+    }
+
+    function renderResults(list) {
+      resultsBox.innerHTML = "";
+
+      if (list.length === 0) {
+        statusText.textContent = "没有找到这个日期范围内的录屏。";
+        return;
+      }
+
+      statusText.textContent = `找到 ${list.length} 条录屏记录。`;
+
+      list.forEach(item => {
+        const card = document.createElement("article");
+        card.className = "result-card";
+
+        const date = document.createElement("div");
+        date.className = "result-date";
+        date.textContent = formatDate(item.recordingDate);
+
+        const title = document.createElement("h3");
+        title.className = "result-title";
+        title.textContent = item.title;
+
+        const link = document.createElement("a");
+        link.className = "watch-link";
+        link.href = item.url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = "观看 B 站回放 ↗";
+
+        card.append(date, title, link);
+        resultsBox.appendChild(card);
+      });
+    }
+
+    async function loadRecordings() {
+      try {
+        const response = await fetch(CSV_FILE);
+
+        if (!response.ok) {
+          throw new Error("找不到 archive-data.csv");
+        }
+
+        const csvText = await response.text();
+        const rows = parseCSV(csvText);
+
+        recordings = rows
+          .map(row => {
+            const title = row["标题"] || "";
+            return {
+              title,
+              url: row["视频链接"] || "",
+              recordingDate: getRecordingDate(title)
+            };
+          })
+          .filter(item => item.title && item.url && item.recordingDate)
+          .filter(item => item.recordingDate >= "2025-12-20")
+          .sort((a, b) => b.recordingDate.localeCompare(a.recordingDate));
+
+        statusText.textContent = "请选择日期后搜索。";
+      } catch (error) {
+        statusText.textContent =
+          "暂时无法读取录屏资料。请确认 CSV 文件已上传到网站仓库，并命名为 archive-data.csv。";
+      }
+    }
+
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+
+      if (recordings.length === 0) {
+        statusText.textContent = "录屏资料还没有载入，请检查 archive-data.csv 是否已上传。";
+        return;
+      }
+
+      let startDate = startInput.value;
+      let endDate = endInput.value;
+
+      if (!startDate && !endDate) {
+        statusText.textContent = "请先选择一个日期或日期范围。";
+        return;
+      }
+
+      // 只填写一个日期时，就搜索当天
+      if (startDate && !endDate) endDate = startDate;
+      if (!startDate && endDate) startDate = endDate;
+
+      if (startDate > endDate) {
+        statusText.textContent = "开始日期不能晚于结束日期，请重新选择。";
+        return;
+      }
+
+      const matches = recordings.filter(item =>
+        item.recordingDate >= startDate &&
+        item.recordingDate <= endDate
+      );
+
+      renderResults(matches);
+    });
+
+    document.getElementById("clearButton").addEventListener("click", () => {
+      startInput.value = "";
+      endInput.value = "";
+      resultsBox.innerHTML = "";
+      statusText.textContent = "请选择日期后搜索。";
+    });
+
+    loadRecordings();
+  </script>
+</body>
+</html>
