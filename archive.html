@@ -318,7 +318,7 @@
   </main>
 
   <script>
-    const CSV_FILE = "./archive-data.csv";
+    const CSV_FILE = "./archive-data.csv.csv";
 
     const form = document.getElementById("searchForm");
     const startInput = document.getElementById("startDate");
@@ -432,7 +432,7 @@
         const response = await fetch(CSV_FILE);
 
         if (!response.ok) {
-          throw new Error("找不到 archive-data.csv");
+          throw new Error("找不到 archive-data.csv.csv");
         }
 
         const csvText = await response.text();
@@ -454,7 +454,7 @@
         statusText.textContent = "请选择日期后搜索。";
       } catch (error) {
         statusText.textContent =
-          "暂时无法读取录屏资料。请确认 CSV 文件已上传到网站仓库，并命名为 archive-data.csv。";
+          "暂时无法读取录屏资料。请确认 CSV 文件已上传到网站仓库，并命名为 archive-data.csv.csv。";
       }
     }
 
@@ -462,7 +462,7 @@
       event.preventDefault();
 
       if (recordings.length === 0) {
-        statusText.textContent = "录屏资料还没有载入，请检查 archive-data.csv 是否已上传。";
+        statusText.textContent = "录屏资料还没有载入，请检查 archive-data.csv.csv 是否已上传。";
         return;
       }
 
